@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Glass Slider</title>
+<meta name="claude:search" content="Trois sliders liquid glass très fluides. Le pouce blanc devient une lentille de verre étirée avec rebond élastique quand on le touche, le remplissage cyan suit. Fond sombre, style iOS 26, ressemble aux contrôles Apple.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#141414;--card:rgba(30,30,32,.62);--line:rgba(255,255,255,.07);--track:#4a4a4c;--ink:#f2f2f4;--mute:#8e8e93;--ghost:#232325;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root{--bg:#e9e9ee;--card:rgba(255,255,255,.55);--line:rgba(0,0,0,.08);--track:#c7c7cc;--ink:#1c1c1e;--mute:#6e6e73;--ghost:#dcdce2;color-scheme:light}}
+*,*::before,*::after{box-sizing:inherit}
+html,body{height:100%}
+body{margin:0;display:grid;place-items:center;background:var(--bg);color:var(--ink);font:500 16px/1.3 -apple-system,"SF Pro Display",Inter,"Segoe UI",system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.blob{position:fixed;width:46vmax;height:46vmax;border-radius:50%;filter:blur(90px);opacity:.32;animation:fl 20s ease-in-out infinite alternate;pointer-events:none}
+.b1{background:#12b5ff;left:-12vmax;top:-10vmax}
+.b2{background:#7a5cff;right:-14vmax;bottom:-12vmax;animation-delay:-8s}
+@keyframes fl{to{transform:translate3d(8vmax,6vmax,0) scale(1.15)}}
+.card{position:relative;width:min(520px,92vw);padding:30px 26px 34px;border-radius:36px;background:var(--card);border:1px solid var(--line);-webkit-backdrop-filter:blur(34px) saturate(1.5);backdrop-filter:blur(34px) saturate(1.5);box-shadow:0 30px 80px rgba(0,0,0,.35)}
+h1{margin:0 0 4px;font-size:26px;font-weight:700;letter-spacing:-.02em}
+.sub{margin:0 0 34px;color:var(--mute);font-size:15px}
+.row{--g:0;--s:0;display:grid;grid-template-columns:28px 1fr 40px;align-items:center;gap:14px;margin-top:30px;color:var(--mute);color:color-mix(in srgb,var(--mute),rgb(var(--rgb)) calc(var(--g)*100%))}
+
+.ico svg{display:block;width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+output{font-variant-numeric:tabular-nums;text-align:right;font-size:15px;color:color-mix(in srgb,var(--mute),var(--ink) calc(var(--g)*100%))}
+
+.slider{position:relative;height:64px;touch-action:pan-y;cursor:grab;outline:none;user-select:none;-webkit-user-select:none}
+.slider:active{cursor:grabbing}
+.slider:focus-visible .rail{outline:2px solid rgba(var(--rgb),.9);outline-offset:4px}
+.rail{position:absolute;left:0;right:0;top:50%;height:14px;margin-top:-7px;border-radius:99px;background:var(--track);overflow:hidden;transform:scaleY(calc(1 + var(--g)*.12))}
+.trail{position:absolute;left:0;top:50%;width:100px;height:30px;margin-top:-15px;border-radius:99px;pointer-events:none;opacity:0;transform-origin:100% 50%;will-change:transform,opacity;background:linear-gradient(90deg,transparent,rgba(var(--rgb),.9));filter:blur(7px)}
+.fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:99px;filter:brightness(calc(1 + var(--s)*.3));background:linear-gradient(90deg,rgba(var(--rgb),.85),rgb(var(--rgb)));box-shadow:0 0 22px rgba(var(--rgb),.55)}
+.thumb{position:absolute;left:0;top:50%;width:44px;height:44px;margin-top:-22px;border-radius:50%;pointer-events:none;will-change:transform;
+background:rgba(255,255,255,calc(.98 - var(--g)*.86));
+-webkit-backdrop-filter:blur(calc(var(--g)*1.5px)) saturate(calc(1 + var(--g)*1.6)) brightness(calc(1 + var(--g)*.1));
+backdrop-filter:blur(calc(var(--g)*1.5px)) saturate(calc(1 + var(--g)*1.6)) brightness(calc(1 + var(--g)*.1));
+box-shadow:0 calc(6px + var(--g)*8px) calc(18px + var(--g)*14px) rgba(0,0,0,calc(.42 - var(--g)*.1)),inset 0 0 0 calc(var(--g)*1.2px) rgba(255,255,255,calc(var(--g)*.5)),inset 0 calc(var(--g)*2px) calc(var(--g)*6px) rgba(255,255,255,calc(var(--g)*.45)),inset 0 calc(var(--g)*-3px) calc(var(--g)*9px) rgba(var(--rgb),calc(var(--g)*.4)),0 0 calc(var(--g)*32px) rgba(var(--rgb),calc(var(--g)*.22))}
+.thumb::after{content:"";position:absolute;left:11px;right:11px;top:3px;height:34%;border-radius:50%;background:linear-gradient(rgba(255,255,255,.95),transparent);opacity:calc(var(--g)*.55)}
+@media (prefers-reduced-motion:reduce){.blob{animation:none}.rail{transition:none}}
+</style>
+</head>
+<body>
+<i class="blob b1"></i><i class="blob b2"></i>
+<main class="card">
+  <h1>Réglages</h1>
+  <p class="sub">Touche, glisse, relâche.</p>
+  <div id="root"></div>
+</main>
+<script>
+(()=>{
+const clamp=(a,b,x)=>Math.min(b,Math.max(a,x));
+const buzz=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
+const cfg=[
+ {n:'Volume',v:62,rgb:'40,200,255',i:'<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>'},
+ {n:'Luminosité',v:40,rgb:'255,196,60',i:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/>'},
+ {n:'Verre',v:75,rgb:'160,120,255',i:'<rect x="3.5" y="3.5" width="12" height="12" rx="4"/><rect x="8.5" y="8.5" width="12" height="12" rx="4"/>'}
+];
+const root=document.getElementById('root');
+const ticks=[];
+cfg.forEach(c=>{
+ const row=document.createElement('div');row.className='row';row.style.setProperty('--rgb',c.rgb);
+ row.innerHTML=`<div class="ico"><svg viewBox="0 0 24 24">${c.i}</svg></div><div class="slider" role="slider" tabindex="0" aria-label="${c.n}" aria-valuemin="0" aria-valuemax="100"><div class="rail"><i class="fill"></i></div><i class="trail"></i><b class="thumb"></b></div><output></output>`;
+ root.append(row);
+ const el=row.querySelector('.slider'),fill=row.querySelector('.fill'),th=row.querySelector('.thumb'),tr=row.querySelector('.trail'),out=row.querySelector('output');
+ let W=1,val=c.v,pos=0,vel=0,g=0,gv=0,d=0,dv=0,tp=0,tv=0,left=0,press=0,target=0,drag=false,shown=-1,idle=false;
+ const px=v=>v/100*W;
+ const measure=()=>{W=Math.max(1,el.clientWidth-44);pos=target=tp=px(val);idle=false};
+ measure();new ResizeObserver(measure).observe(el);
+ const setT=e=>{const x=e.clientX-left-22,cl=clamp(0,W,x),ex=x-cl;
+  target=cl+Math.sign(ex)*14*(1-Math.exp(-Math.abs(ex)/70));val=cl/W*100};
+ el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);left=el.getBoundingClientRect().left;drag=true;press=1;row.classList.add('on');setT(e);buzz(8)});
+ el.addEventListener('pointermove',e=>{if(drag)setT(e)});
+ const up=()=>{if(!drag)return;drag=false;press=0;row.classList.remove('on');target=px(val)};
+ el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+ el.addEventListener('keydown',e=>{
+  const s=e.shiftKey?10:1;let d;
+  if(e.key==='ArrowRight'||e.key==='ArrowUp')d=s;else if(e.key==='ArrowLeft'||e.key==='ArrowDown')d=-s;
+  else if(e.key==='Home')d=-100;else if(e.key==='End')d=100;else return;
+  e.preventDefault();val=clamp(0,100,val+d);target=px(val);press=.75;
+  clearTimeout(el._t);el._t=setTimeout(()=>{if(!drag)press=0},240)});
+ ticks.push(dt=>{
+  const n=Math.max(1,Math.ceil(dt*240)),h=dt/n;
+  for(let i=0;i<n;i++){
+   vel+=(520*(target-pos)-34*vel)*h;pos+=vel*h;
+   gv+=(380*(press-g)-17*gv)*h;g+=gv*h;
+   dv+=(420*(clamp(-.8,.8,vel/1700)-d)-14*dv)*h;d+=dv*h;
+   tv+=(90*(pos-tp)-13*tv)*h;tp+=tv*h;
+  }
+  const rest=Math.abs(vel)<.05&&Math.abs(target-pos)<.02&&Math.abs(gv)<.01&&Math.abs(press-g)<.001&&Math.abs(dv)<.01&&Math.abs(d)<.001&&Math.abs(tv)<.05&&Math.abs(pos-tp)<.05;
+  if(rest&&idle)return;idle=rest;
+  const a=Math.abs(d),sx=1+.9*a,sy=1/Math.sqrt(sx),L=1+.17*g,p=clamp(-14,W+14,pos);
+  th.style.transformOrigin=`${50-clamp(-35,35,d*60)}% 50%`;
+  th.style.transform=`translate3d(${p}px,${-2.5*g}px,0) scale(${sx*L},${sy*L}) skewX(${clamp(-6,6,-d*7)}deg)`;
+  row.style.setProperty('--g',clamp(0,1,g).toFixed(3));
+  row.style.setProperty('--s',clamp(0,1,Math.abs(vel)/1400).toFixed(3));
+  tr.style.transform=`translate3d(${p+22-100}px,0,0) scaleX(${(pos-tp)/100})`;
+  tr.style.opacity=clamp(0,.8,Math.abs(pos-tp)/60).toFixed(3);
+  fill.style.width=(clamp(0,W,pos)+22)+'px';
+  const r=Math.round(val);
+  if(r!==shown){if(shown>=0&&r%5===0)buzz(3);shown=r;out.textContent=r;el.setAttribute('aria-valuenow',r)}
+ });
+});
+let t0=performance.now();
+const loop=t=>{const dt=Math.min(.033,(t-t0)/1000);t0=t;ticks.forEach(f=>f(dt));requestAnimationFrame(loop)};
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
