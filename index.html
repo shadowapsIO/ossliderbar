@@ -33,11 +33,11 @@ output{font-variant-numeric:tabular-nums;text-align:right;font-size:15px;color:v
 background:rgba(255,255,255,calc(.98 - var(--g)*.86));
 -webkit-backdrop-filter:blur(calc(var(--g)*1.5px)) saturate(calc(1 + var(--g)*1.6)) brightness(calc(1 + var(--g)*.1));
 backdrop-filter:blur(calc(var(--g)*1.5px)) saturate(calc(1 + var(--g)*1.6)) brightness(calc(1 + var(--g)*.1));
-box-shadow:0 calc(6px + var(--g)*8px) calc(18px + var(--g)*14px) rgba(0,0,0,calc(.42 - var(--g)*.1)),inset 0 0 0 calc(var(--g)*1px) rgba(255,255,255,calc(var(--g)*.4)),inset calc(var(--g)*2px) calc(var(--g)*2px) calc(var(--g)*3px) rgba(255,255,255,calc(var(--g)*.5)),inset calc(var(--g)*-2px) calc(var(--g)*-2px) calc(var(--g)*4px) rgba(255,255,255,calc(var(--g)*.2)),inset calc(var(--g)*1.5px) 0 2px rgba(80,200,255,calc(var(--g)*.22)),inset calc(var(--g)*-1.5px) 0 2px rgba(255,90,170,calc(var(--g)*.18)),inset 0 calc(var(--g)*-4px) calc(var(--g)*10px) rgba(var(--rgb),calc(var(--g)*.38)),0 0 calc(var(--g)*34px + var(--s)*34px) rgba(var(--rgb),calc(var(--g)*.2 + var(--s)*.32))}
+box-shadow:inset 0 1px 1px rgba(255,255,255,calc(.9 - var(--g)*.9)),inset 0 -2px 5px rgba(0,0,0,calc(.1 - var(--g)*.1)),0 calc(6px + var(--g)*8px) calc(18px + var(--g)*14px) rgba(0,0,0,calc(.42 - var(--g)*.1)),inset 0 0 0 calc(var(--g)*1px) rgba(255,255,255,calc(var(--g)*.4)),inset calc(var(--g)*2px) calc(var(--g)*2px) calc(var(--g)*3px) rgba(255,255,255,calc(var(--g)*.5)),inset calc(var(--g)*-2px) calc(var(--g)*-2px) calc(var(--g)*4px) rgba(255,255,255,calc(var(--g)*.2)),inset calc(var(--g)*1.5px) 0 2px rgba(80,200,255,calc(var(--g)*.22)),inset calc(var(--g)*-1.5px) 0 2px rgba(255,90,170,calc(var(--g)*.18)),inset 0 calc(var(--g)*-4px) calc(var(--g)*10px) rgba(var(--rgb),calc(var(--g)*.38)),0 0 calc(var(--g)*34px + var(--s)*34px) rgba(var(--rgb),calc(var(--g)*.2 + var(--s)*.32))}
 .lens{position:absolute;inset:0;opacity:var(--g);transform:scale(calc(1.14 + var(--g)*.16));filter:saturate(1.35) brightness(1.1) blur(calc(var(--s)*1.4px));pointer-events:none}
 .lw{position:absolute;left:0;top:0;height:100%;will-change:transform}
 .thumb::before{content:"";position:absolute;inset:0;border-radius:50%;z-index:2;opacity:var(--g);background:radial-gradient(circle,transparent 52%,rgba(255,255,255,.16) 78%,rgba(255,255,255,.42) 100%)}
-.thumb::after{content:"";position:absolute;left:9px;right:9px;top:2px;height:36%;border-radius:50%;z-index:2;background:linear-gradient(rgba(255,255,255,.9),rgba(255,255,255,0));opacity:calc(var(--g)*.5)}
+.thumb::after{content:"";position:absolute;left:9px;right:9px;top:2px;height:36%;border-radius:50%;z-index:2;background:linear-gradient(rgba(255,255,255,.8),rgba(255,255,255,0));opacity:calc(var(--g)*.45);transform:translateX(calc(var(--x,0)*-5px))}
 @media (prefers-reduced-motion:reduce){.blob,.card{animation:none}}
 </style>
 </head>
@@ -99,7 +99,7 @@ cfg.forEach((c,idx)=>{
   const a=Math.abs(d),sx=1+.9*a,sy=1/Math.sqrt(sx),L=1+.17*g,p=clamp(-14,W+14,pos);
   th.style.transformOrigin=`${50-clamp(-35,35,d*60)}% 50%`;
   th.style.transform=`translate3d(${p}px,${-2.5*g}px,0) scale(${sx*L},${sy*L}) skewX(${clamp(-6,6,-d*7)}deg)`;
-  row.style.setProperty('--g',clamp(0,1,g).toFixed(3));
+  const gc=clamp(0,1,g);row.style.setProperty('--g',(gc*gc*(3-2*gc)).toFixed(3));th.style.setProperty('--x',clamp(-1,1,d*1.4).toFixed(3));
   row.style.setProperty('--s',clamp(0,1,Math.abs(vel)/1400).toFixed(3));
   const lag=pos-tp,e=clamp(0,W,pos)+22,fw=e+'px';
   tr.style.transform=`translate3d(${p+22-100}px,0,0) scaleX(${lag/100})`;
