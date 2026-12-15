@@ -27,14 +27,17 @@ output{font-variant-numeric:tabular-nums;text-align:right;font-size:15px;color:c
 .slider:active{cursor:grabbing}
 .slider:focus-visible .rail{outline:2px solid rgba(var(--rgb),.9);outline-offset:4px}
 .rail{position:absolute;left:0;right:0;top:50%;height:14px;margin-top:-7px;border-radius:99px;background:var(--track);overflow:hidden;transform:scaleY(calc(1 + var(--g)*.12))}
-.trail{position:absolute;left:0;top:50%;width:100px;height:30px;margin-top:-15px;border-radius:99px;pointer-events:none;opacity:0;transform-origin:100% 50%;will-change:transform,opacity;background:linear-gradient(90deg,transparent,rgba(var(--rgb),.9));filter:blur(7px)}
+.trail{position:absolute;left:0;top:50%;width:100px;height:30px;margin-top:-15px;border-radius:99px;pointer-events:none;opacity:0;transform-origin:100% 50%;will-change:transform,opacity;background:linear-gradient(90deg,transparent,rgba(var(--rgb),.9));filter:blur(8px)}
 .fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:99px;filter:brightness(calc(1 + var(--s)*.3));background:linear-gradient(90deg,rgba(var(--rgb),.85),rgb(var(--rgb)));box-shadow:0 0 22px rgba(var(--rgb),.55)}
-.thumb{position:absolute;left:0;top:50%;width:44px;height:44px;margin-top:-22px;border-radius:50%;pointer-events:none;will-change:transform;
+.thumb{overflow:hidden;position:absolute;left:0;top:50%;width:44px;height:44px;margin-top:-22px;border-radius:50%;pointer-events:none;will-change:transform;
 background:rgba(255,255,255,calc(.98 - var(--g)*.86));
 -webkit-backdrop-filter:blur(calc(var(--g)*1.5px)) saturate(calc(1 + var(--g)*1.6)) brightness(calc(1 + var(--g)*.1));
 backdrop-filter:blur(calc(var(--g)*1.5px)) saturate(calc(1 + var(--g)*1.6)) brightness(calc(1 + var(--g)*.1));
-box-shadow:0 calc(6px + var(--g)*8px) calc(18px + var(--g)*14px) rgba(0,0,0,calc(.42 - var(--g)*.1)),inset 0 0 0 calc(var(--g)*1.2px) rgba(255,255,255,calc(var(--g)*.5)),inset 0 calc(var(--g)*2px) calc(var(--g)*6px) rgba(255,255,255,calc(var(--g)*.45)),inset 0 calc(var(--g)*-3px) calc(var(--g)*9px) rgba(var(--rgb),calc(var(--g)*.4)),0 0 calc(var(--g)*32px) rgba(var(--rgb),calc(var(--g)*.22))}
-.thumb::after{content:"";position:absolute;left:11px;right:11px;top:3px;height:34%;border-radius:50%;background:linear-gradient(rgba(255,255,255,.95),transparent);opacity:calc(var(--g)*.55)}
+box-shadow:0 calc(6px + var(--g)*8px) calc(18px + var(--g)*14px) rgba(0,0,0,calc(.42 - var(--g)*.1)),inset 0 0 0 calc(var(--g)*1px) rgba(255,255,255,calc(var(--g)*.4)),inset calc(var(--g)*2px) calc(var(--g)*2px) calc(var(--g)*3px) rgba(255,255,255,calc(var(--g)*.5)),inset calc(var(--g)*-2px) calc(var(--g)*-2px) calc(var(--g)*4px) rgba(255,255,255,calc(var(--g)*.2)),inset calc(var(--g)*1.5px) 0 2px rgba(80,200,255,calc(var(--g)*.22)),inset calc(var(--g)*-1.5px) 0 2px rgba(255,90,170,calc(var(--g)*.18)),inset 0 calc(var(--g)*-3px) calc(var(--g)*9px) rgba(var(--rgb),calc(var(--g)*.4)),0 0 calc(var(--g)*32px) rgba(var(--rgb),calc(var(--g)*.22))}
+.lens{position:absolute;inset:0;opacity:var(--g);transform:scale(calc(1.14 + var(--g)*.16));filter:saturate(1.35) brightness(1.1);pointer-events:none}
+.lw{position:absolute;left:0;top:0;height:100%;will-change:transform}
+.thumb::before{content:"";position:absolute;inset:0;border-radius:50%;z-index:2;opacity:var(--g);background:radial-gradient(circle,transparent 52%,rgba(255,255,255,.16) 78%,rgba(255,255,255,.42) 100%)}
+.thumb::after{content:"";position:absolute;left:9px;right:9px;top:2px;height:36%;border-radius:50%;z-index:2;background:linear-gradient(rgba(255,255,255,.9),rgba(255,255,255,0));opacity:calc(var(--g)*.5)}
 @media (prefers-reduced-motion:reduce){.blob{animation:none}.rail{transition:none}}
 </style>
 </head>
@@ -58,12 +61,12 @@ const root=document.getElementById('root');
 const ticks=[];
 cfg.forEach(c=>{
  const row=document.createElement('div');row.className='row';row.style.setProperty('--rgb',c.rgb);
- row.innerHTML=`<div class="ico"><svg viewBox="0 0 24 24">${c.i}</svg></div><div class="slider" role="slider" tabindex="0" aria-label="${c.n}" aria-valuemin="0" aria-valuemax="100"><div class="rail"><i class="fill"></i></div><i class="trail"></i><b class="thumb"></b></div><output></output>`;
+ row.innerHTML=`<div class="ico"><svg viewBox="0 0 24 24">${c.i}</svg></div><div class="slider" role="slider" tabindex="0" aria-label="${c.n}" aria-valuemin="0" aria-valuemax="100"><div class="rail"><i class="fill"></i></div><i class="trail"></i><b class="thumb"><i class="lens"><i class="lw"><i class="rail"><i class="fill"></i></i></i></i></b></div><output></output>`;
  root.append(row);
- const el=row.querySelector('.slider'),fill=row.querySelector('.fill'),th=row.querySelector('.thumb'),tr=row.querySelector('.trail'),out=row.querySelector('output');
+ const el=row.querySelector('.slider'),fill=row.querySelector('.fill'),th=row.querySelector('.thumb'),tr=row.querySelector('.trail'),lw=th.querySelector('.lw'),lf=th.querySelector('.fill'),out=row.querySelector('output');
  let W=1,val=c.v,pos=0,vel=0,g=0,gv=0,d=0,dv=0,tp=0,tv=0,left=0,press=0,target=0,drag=false,shown=-1,idle=false;
  const px=v=>v/100*W;
- const measure=()=>{W=Math.max(1,el.clientWidth-44);pos=target=tp=px(val);idle=false};
+ const measure=()=>{W=Math.max(1,el.clientWidth-44);lw.style.width=el.clientWidth+'px';pos=target=tp=px(val);idle=false};
  measure();new ResizeObserver(measure).observe(el);
  const setT=e=>{const x=e.clientX-left-22,cl=clamp(0,W,x),ex=x-cl;
   target=cl+Math.sign(ex)*14*(1-Math.exp(-Math.abs(ex)/70));val=cl/W*100};
@@ -93,8 +96,8 @@ cfg.forEach(c=>{
   row.style.setProperty('--g',clamp(0,1,g).toFixed(3));
   row.style.setProperty('--s',clamp(0,1,Math.abs(vel)/1400).toFixed(3));
   tr.style.transform=`translate3d(${p+22-100}px,0,0) scaleX(${(pos-tp)/100})`;
-  tr.style.opacity=clamp(0,.8,Math.abs(pos-tp)/60).toFixed(3);
-  fill.style.width=(clamp(0,W,pos)+22)+'px';
+  tr.style.opacity=clamp(0,.6,Math.abs(pos-tp)/70).toFixed(3);
+  const fw=(clamp(0,W,pos)+22)+'px';fill.style.width=fw;lf.style.width=fw;lw.style.transform=`translate3d(${-p}px,0,0)`;
   const r=Math.round(val);
   if(r!==shown){if(shown>=0&&r%5===0)buzz(3);shown=r;out.textContent=r;el.setAttribute('aria-valuenow',r)}
  });
