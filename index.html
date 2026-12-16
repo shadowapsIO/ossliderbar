@@ -245,15 +245,15 @@ const startDust=(n,dir)=>{
  const r=n.el.getBoundingClientRect(),w=r.width,hh=r.height,cnt=Math.min(1700,Math.round(w*hh/16));
  const light=matchMedia('(prefers-color-scheme: light)').matches,pal=light?['#d4d4da','#1c1c1e','#8e8e98']:['#55555c','#f5f5f7','#9a9aa4'];
  const P=[];
- for(let j=0;j<cnt;j++){const x=r.left+Math.random()*w,y=r.top+Math.random()*hh,u=dir>0?(r.right-x)/w:(x-r.left)/w,q=Math.random();
-  P.push({x,y,vx:dir*(60+Math.random()*190),vy:(Math.random()-.65)*110,s:.8+Math.random()*1.9,t0:u*.45+Math.random()*.05,l:.9+Math.random()*.9,ph:Math.random()*6.28,c:q<.62?0:q<.9?1:2})}
+ for(let j=0;j<cnt;j++){const x=r.left+Math.random()*w,y=r.top+Math.random()*hh,u=dir>0?(x-r.left)/w:(r.right-x)/w,q=Math.random();
+  P.push({x,y,vx:dir*(60+Math.random()*190),vy:(Math.random()-.65)*110,s:.8+Math.random()*1.9,t0:((u*100+7)/132)*.45+Math.random()*.04,l:.9+Math.random()*.9,ph:Math.random()*6.28,c:q<.62?0:q<.9?1:2})}
  P.sort((a,b)=>a.c-b.c);
  const st=performance.now();let gone=false;buzz(12);
  const go=ts=>{
   const t=(ts-st)/1000;
   if(!gone){
-   const pr=clamp(0,1,t/.45),e=(1-pr)*118;
-   n.el.style.webkitMaskImage=n.el.style.maskImage=`linear-gradient(to ${dir>0?'right':'left'},#000 ${e-14}%,transparent ${e}%)`;
+   const pr=clamp(0,1,t/.45),e=pr*132-14;
+   n.el.style.webkitMaskImage=n.el.style.maskImage=`linear-gradient(to ${dir>0?'right':'left'},transparent ${e}%,#000 ${e+14}%)`;
    if(pr>=1){n.el.remove();gone=true}}
   cx.clearRect(0,0,innerWidth,innerHeight);
   let alive=0,lc=-1;
