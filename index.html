@@ -33,8 +33,8 @@ output{font-variant-numeric:tabular-nums;text-align:right;font-size:15px;color:v
 background:rgba(255,255,255,calc(.98 - var(--g)*.86));
 -webkit-backdrop-filter:blur(calc(var(--g)*1.5px)) saturate(calc(1 + var(--g)*1.6)) brightness(calc(1 + var(--g)*.1));
 backdrop-filter:blur(calc(var(--g)*1.5px)) saturate(calc(1 + var(--g)*1.6)) brightness(calc(1 + var(--g)*.1));
-box-shadow:inset 0 1px 1px rgba(255,255,255,calc(.9 - var(--g)*.9)),inset 0 -2px 5px rgba(0,0,0,calc(.1 - var(--g)*.1)),0 calc(6px + var(--g)*8px) calc(18px + var(--g)*14px) rgba(0,0,0,calc(.42 - var(--g)*.1)),inset 0 0 0 calc(var(--g)*1px) rgba(255,255,255,calc(var(--g)*.4)),inset calc(var(--g)*2px) calc(var(--g)*2px) calc(var(--g)*3px) rgba(255,255,255,calc(var(--g)*.5)),inset calc(var(--g)*-2px) calc(var(--g)*-2px) calc(var(--g)*4px) rgba(255,255,255,calc(var(--g)*.2)),inset calc(var(--g)*1.5px) 0 2px rgba(80,200,255,calc(var(--g)*.22)),inset calc(var(--g)*-1.5px) 0 2px rgba(255,90,170,calc(var(--g)*.18)),inset 0 calc(var(--g)*-4px) calc(var(--g)*10px) rgba(var(--rgb),calc(var(--g)*.38)),0 0 calc(var(--g)*34px + var(--s)*34px) rgba(var(--rgb),calc(var(--g)*.2 + var(--s)*.32)),0 calc(var(--t)*5px) calc(var(--t)*14px) rgba(0,0,0,calc(var(--t)*.35)),0 0 0 calc(var(--t)*2px) rgba(255,255,255,calc(var(--t)*.28))}
-.lens{position:absolute;inset:0;opacity:var(--g);transform:scale(calc(1.14 + var(--g)*.16));filter:saturate(1.35) brightness(1.1) blur(calc(var(--s)*1.4px));pointer-events:none}
+box-shadow:inset 0 1px 1px rgba(255,255,255,calc(.9 - var(--g)*.9)),inset 0 -2px 5px rgba(0,0,0,calc(.1 - var(--g)*.1)),0 calc(6px + var(--g)*8px) calc(18px + var(--g)*14px) rgba(0,0,0,calc(.42 - var(--g)*.1)),inset 0 0 0 calc(var(--g)*1px) rgba(255,255,255,calc(var(--g)*.4)),inset calc(var(--g)*2px) calc(var(--g)*2px) calc(var(--g)*3px) rgba(255,255,255,calc(var(--g)*.5)),inset calc(var(--g)*-2px) calc(var(--g)*-2px) calc(var(--g)*4px) rgba(255,255,255,calc(var(--g)*.2)),inset calc(var(--g)*1.5px) 0 2px rgba(80,200,255,calc(var(--g)*.22)),inset calc(var(--g)*-1.5px) 0 2px rgba(255,90,170,calc(var(--g)*.18)),inset 0 calc(var(--g)*-4px) calc(var(--g)*10px) rgba(var(--rgb),calc(var(--g)*.38)),0 0 calc(var(--g)*34px + var(--s)*24px) rgba(var(--rgb),calc(var(--g)*.2 + var(--s)*.24)),0 calc(var(--t)*5px) calc(var(--t)*14px) rgba(0,0,0,calc(var(--t)*.35)),0 0 0 calc(var(--t)*2px) rgba(255,255,255,calc(var(--t)*.28))}
+.lens{position:absolute;inset:0;opacity:var(--g);transform:translateX(calc(var(--x,0)*-3px)) scale(calc(1.14 + var(--g)*.16 + var(--s)*.05));filter:saturate(1.35) brightness(1.1) blur(calc(var(--s)*.8px));pointer-events:none}
 .lw{position:absolute;left:0;top:0;height:100%;will-change:transform}
 .tint{position:absolute;inset:0;border-radius:50%;opacity:var(--t);background:rgb(var(--rgb));background:linear-gradient(155deg,color-mix(in srgb,rgb(var(--rgb)),#fff 42%),rgb(var(--rgb)) 72%);box-shadow:inset 2px 2px 3px rgba(255,255,255,.55),inset -2px -3px 7px rgba(0,0,0,.2);pointer-events:none}
 .tint::after{content:"";position:absolute;left:5px;top:8px;width:8px;height:20px;border-radius:50%;background:linear-gradient(rgba(255,255,255,.85),rgba(255,255,255,0));transform:rotate(14deg);opacity:.8}
@@ -109,8 +109,8 @@ cfg.forEach((c,idx)=>{
   const n=Math.max(1,Math.ceil(dt*240)),h=dt/n;
   for(let i=0;i<n;i++){
    vel+=(520*(target-pos)-34*vel)*h;pos+=vel*h;
-   gv+=(380*(press-g)-17*gv)*h;g+=gv*h;
-   dv+=(420*(clamp(-.8,.8,vel/1700)-d)-14*dv)*h;d+=dv*h;
+   gv+=(340*(press-g)-22*gv)*h;g+=gv*h;
+   dv+=(320*(.8*Math.tanh(vel/1500)-d)-22*dv)*h;d+=dv*h;
    tv+=(90*(pos-tp)-13*tv)*h;tp+=tv*h;
    fv+=(300*((full?.35:0)-f)-14*fv)*h;f+=fv*h;
   }
@@ -119,16 +119,16 @@ cfg.forEach((c,idx)=>{
   const lm=Math.min(1,m+tn);
   const rest=m===modeT&&tn===tintT&&Math.abs(fv)<.01&&Math.abs((full?.35:0)-f)<.002&&Math.abs(vel)<.05&&Math.abs(target-pos)<.02&&Math.abs(gv)<.01&&Math.abs(press-g)<.001&&Math.abs(dv)<.01&&Math.abs(d)<.001&&Math.abs(tv)<.05&&Math.abs(pos-tp)<.05;
   if(rest&&idle)return;idle=rest;
-  const a=Math.abs(d)*(.4+.6*lm),sx=1+.75*a,sy=1/Math.sqrt(sx),L=1+(.05+.07*lm)*g,p=clamp(-14,W+14,pos);
+  const a=Math.abs(d)*(.4+.6*lm),sx=1+.6*a,sy=1/Math.sqrt(sx),L=1+(.05+.07*lm)*g,p=clamp(-14,W+14,pos);
   th.style.transformOrigin=`${50-clamp(-35,35,d*60)}% 50%`;
-  th.style.transform=`translate3d(${p}px,${-2.5*g*lm}px,0) scale(${sx*L},${sy*L}) skewX(${clamp(-6,6,-d*7*(.4+.6*lm))}deg)`;
+  th.style.transform=`translate3d(${p}px,${-2.5*g*lm}px,0) scale(${sx*L},${sy*L}) skewX(${clamp(-5,5,-d*5*(.4+.6*lm))}deg)`;
   const gc=clamp(0,1,g),gs=gc*gc*(3-2*gc);row.style.setProperty('--g',gs.toFixed(3));th.style.setProperty('--g',(gs*m).toFixed(3));th.style.setProperty('--t',(gs*tn).toFixed(3));th.style.setProperty('--x',clamp(-1,1,d*1.4).toFixed(3));
-  row.style.setProperty('--s',(clamp(0,1,Math.abs(vel)/1400)*(.3+.7*lm)).toFixed(3));row.style.setProperty('--f',(f*(.4+.6*lm)).toFixed(3));
-  const lag=pos-tp,u=clamp(0,1,(pos/W-.84)/.16),e=clamp(0,W,pos)+22+22*u*u*(3-2*u),fw=e+'px';
-  tr.style.transform=`translate3d(${p+22-100}px,0,0) scaleX(${lag/100})`;
-  tr.style.opacity=(clamp(0,.6,Math.abs(lag)/70)*(.3+.7*lm)).toFixed(3);
-  sh.style.transform=`translate3d(${e-90}px,0,0) scaleX(${lag/90})`;
-  sh.style.opacity=(clamp(0,1,Math.abs(lag)/45)*(.3+.7*lm)).toFixed(3);
+  row.style.setProperty('--s',(Math.tanh(Math.abs(vel)/1600)*(.3+.7*lm)).toFixed(3));row.style.setProperty('--f',(f*(.4+.6*lm)).toFixed(3));
+  const lag=pos-tp,sl=160*Math.tanh(lag/160),u=clamp(0,1,(pos/W-.84)/.16),e=clamp(0,W,pos)+22+22*u*u*(3-2*u),fw=e+'px';
+  tr.style.transform=`translate3d(${p+22-100}px,0,0) scaleX(${sl/100})`;
+  tr.style.opacity=(.6*Math.tanh(Math.abs(lag)/60)*(.3+.7*lm)).toFixed(3);
+  sh.style.transform=`translate3d(${e-90}px,0,0) scaleX(${sl/90})`;
+  sh.style.opacity=(.85*Math.tanh(Math.abs(lag)/50)*(.3+.7*lm)).toFixed(3);
   fill.style.width=fw;lf.style.width=fw;lw.style.transform=`translate3d(${-p}px,0,0)`;
   const r=Math.round(val);
   if(r!==shown){if(shown>=0&&r%5===0)buzz(3);shown=r;if(out)out.textContent=r;el.setAttribute('aria-valuenow',r)}
